@@ -1,0 +1,514 @@
+local RunService = game:GetService('RunService')
+local Workspace = game:GetService('Workspace')
+local Lighting = game:GetService('Lighting')
+local Players = game:GetService('Players')
+local LocalPlayer = Players.LocalPlayer
+
+local function createVisualizer(name, color)
+    local part = Instance.new('Part')
+    part.Name = name
+    part.Shape = Enum.PartType.Block
+    part.Material = Enum.Material.Neon
+    part.Color = color
+    part.Transparency = 0.8
+    part.Anchored = true
+    part.CanCollide = false
+    part.Size = Vector3.new(6, 6, 6)
+    part.Parent = Workspace
+    return part
+end
+
+local HeadReachVisualizer = createVisualizer('HeadReachVisualizer', Color3.fromRGB(255, 255, 0))
+local ArmsReachVisualizer = createVisualizer('ArmsReachVisualizer', Color3.fromRGB(0, 255, 255))
+local LegsReachVisualizer = createVisualizer('LegsReachVisualizer', Color3.fromRGB(0, 255, 0))
+local BallReachVisualizer = createVisualizer('BallReachVisualizer', Color3.fromRGB(255, 0, 0))
+
+local headReachX, headReachY, headReachZ = 3, 3, 3
+local armsReachX, armsReachY, armsReachZ = 3, 3, 3
+local legsReachX, legsReachY, legsReachZ = 3, 3, 3
+local ballReachX, ballReachY, ballReachZ = 3, 3, 3
+
+local headConnection, armsConnection, legsConnection, ballConnection, reactConnection
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    LoadingTitle = 'Loading SKID nigga hub',
+    LoadingSubtitle = 'xd',
+    Name = 'VETA HUB CRACKED BY VAIL',
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = 'TPSReach',
+    },
+})
+
+local HeadTab = Window:CreateTab('Head Reach')
+local ArmsTab = Window:CreateTab('Arms Reach')
+local LegsTab = Window:CreateTab('Legs Reach')
+local BallTab = Window:CreateTab('Ball Reach')
+local ReactTab = Window:CreateTab('Ball React')
+local GamepassTab = Window:CreateTab('Gamepasses')
+local InfoTab = Window:CreateTab('Information 📋')
+
+HeadTab:CreateSection('Head Reach Settings')
+HeadTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Enable Head Reach',
+    Callback = function()
+        headConnection = RunService.RenderStepped:Connect(function()
+            local Character = LocalPlayer.Character
+            if not Character then return end
+            
+            local Head = Character:FindFirstChild('Head')
+            local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+            if not Head or not TPSSystem then return end
+            
+            local Ball = TPSSystem:FindFirstChild('TPS')
+            if not Ball then return end
+            
+            HeadReachVisualizer.CFrame = Head.CFrame
+            HeadReachVisualizer.Size = Vector3.new(headReachX * 2, headReachY * 2, headReachZ * 2)
+            HeadReachVisualizer.Transparency = 0.8
+            
+            local distance = Head.Position - Ball.Position
+            local absX = math.abs(distance.X)
+            local absY = math.abs(distance.Y)
+            local absZ = math.abs(distance.Z)
+            
+            if absX <= headReachX and absY <= headReachY and absZ <= headReachZ then
+                firetouchinterest(Head, Ball, 0)
+                firetouchinterest(Head, Ball, 1)
+            end
+        end)
+    end,
+})
+
+HeadTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Show Head Hitbox',
+    Callback = function(value)
+        HeadReachVisualizer.Transparency = value and 0.5 or 1
+    end,
+})
+
+HeadTab:CreateSlider({
+    Name = 'Head Reach X',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        headReachX = value
+    end,
+})
+
+HeadTab:CreateSlider({
+    Name = 'Head Reach Y',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        headReachY = value
+    end,
+})
+
+HeadTab:CreateSlider({
+    Name = 'Head Reach Z',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        headReachZ = value
+    end,
+})
+
+ArmsTab:CreateSection('Arms Reach Settings')
+ArmsTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Enable Arms Reach',
+    Callback = function()
+        armsConnection = RunService.RenderStepped:Connect(function()
+            local Character = LocalPlayer.Character
+            if not Character then return end
+            
+            local Humanoid = Character:FindFirstChildOfClass('Humanoid')
+            if not Humanoid then return end
+            
+            local isR6 = Humanoid.RigType == Enum.HumanoidRigType.R6
+            local RightHand = Character:FindFirstChild(isR6 and 'Right Arm' or 'RightHand')
+            local LeftHand = Character:FindFirstChild(isR6 and 'Left Arm' or 'LeftHand')
+            local Torso = Character:FindFirstChild(isR6 and 'Torso' or 'UpperTorso')
+            
+            local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+            if not TPSSystem then return end
+            
+            local Ball = TPSSystem:FindFirstChild('TPS')
+            if not Ball or not Torso then return end
+            
+            ArmsReachVisualizer.CFrame = Torso.CFrame
+            ArmsReachVisualizer.Size = Vector3.new(armsReachX * 2, armsReachY * 2, armsReachZ * 2)
+            ArmsReachVisualizer.Transparency = 0.8
+            
+            if RightHand then
+                local distance = RightHand.Position - Ball.Position
+                if math.abs(distance.X) <= armsReachX and math.abs(distance.Y) <= armsReachY and math.abs(distance.Z) <= armsReachZ then
+                    firetouchinterest(RightHand, Ball, 0)
+                    firetouchinterest(RightHand, Ball, 1)
+                end
+            end
+            
+            if LeftHand then
+                local distance = LeftHand.Position - Ball.Position
+                if math.abs(distance.X) <= armsReachX and math.abs(distance.Y) <= armsReachY and math.abs(distance.Z) <= armsReachZ then
+                    firetouchinterest(LeftHand, Ball, 0)
+                    firetouchinterest(LeftHand, Ball, 1)
+                end
+            end
+        end)
+    end,
+})
+
+ArmsTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Show Arms Hitbox',
+    Callback = function(value)
+        ArmsReachVisualizer.Transparency = value and 0.5 or 1
+    end,
+})
+
+ArmsTab:CreateSlider({
+    Name = 'Arms Reach X',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        armsReachX = value
+    end,
+})
+
+ArmsTab:CreateSlider({
+    Name = 'Arms Reach Y',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        armsReachY = value
+    end,
+})
+
+ArmsTab:CreateSlider({
+    Name = 'Arms Reach Z',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        armsReachZ = value
+    end,
+})
+
+LegsTab:CreateSection('Legs Reach Settings')
+LegsTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Enable Legs Reach',
+    Callback = function()
+        legsConnection = RunService.RenderStepped:Connect(function()
+            local Character = LocalPlayer.Character
+            if not Character then return end
+            
+            local Humanoid = Character:FindFirstChildOfClass('Humanoid')
+            if not Humanoid then return end
+            
+            local isR6 = Humanoid.RigType == Enum.HumanoidRigType.R6
+            local RightLeg = Character:FindFirstChild(isR6 and 'Right Leg' or 'RightLowerLeg')
+            local LeftLeg = Character:FindFirstChild(isR6 and 'Left Leg' or 'LeftLowerLeg')
+            local RootPart = Character:FindFirstChild('HumanoidRootPart')
+            
+            local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+            if not TPSSystem then return end
+            
+            local Ball = TPSSystem:FindFirstChild('TPS')
+            if not Ball or not RootPart then return end
+            
+            LegsReachVisualizer.CFrame = RootPart.CFrame
+            LegsReachVisualizer.Size = Vector3.new(legsReachX * 2, legsReachY * 2, legsReachZ * 2)
+            LegsReachVisualizer.Transparency = 0.8
+            
+            local playerFolder = Lighting:FindFirstChild(LocalPlayer.Name)
+            local preferredFoot = playerFolder and playerFolder:FindFirstChild('PreferredFoot')
+            local activeLeg = (preferredFoot and preferredFoot.Value == 'Right') and RightLeg or LeftLeg
+            
+            if activeLeg then
+                local distance = activeLeg.Position - Ball.Position
+                if math.abs(distance.X) <= legsReachX and math.abs(distance.Y) <= legsReachY and math.abs(distance.Z) <= legsReachZ then
+                    firetouchinterest(activeLeg, Ball, 0)
+                    firetouchinterest(activeLeg, Ball, 1)
+                end
+            end
+        end)
+    end,
+})
+
+LegsTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Show Legs Hitbox',
+    Callback = function(value)
+        LegsReachVisualizer.Transparency = value and 0.5 or 1
+    end,
+})
+
+LegsTab:CreateSlider({
+    Name = 'Legs Reach X',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        legsReachX = value
+    end,
+})
+
+LegsTab:CreateSlider({
+    Name = 'Legs Reach Y',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        legsReachY = value
+    end,
+})
+
+LegsTab:CreateSlider({
+    Name = 'Legs Reach Z',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 30},
+    Callback = function(value)
+        legsReachZ = value
+    end,
+})
+
+BallTab:CreateSection('Ball Reach Settings')
+BallTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Enable Ball Reach',
+    Callback = function()
+        ballConnection = RunService.RenderStepped:Connect(function()
+            local Character = LocalPlayer.Character
+            if not Character then return end
+            
+            local RootPart = Character:FindFirstChild('HumanoidRootPart')
+            local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+            if not TPSSystem then return end
+            
+            local Ball = TPSSystem:FindFirstChild('TPS')
+            if not Ball or not RootPart then return end
+            
+            BallReachVisualizer.CFrame = CFrame.new(Ball.Position)
+            BallReachVisualizer.Size = Vector3.new(ballReachX * 2, ballReachY * 2, ballReachZ * 2)
+            BallReachVisualizer.Transparency = 0.8
+            
+            local distance = RootPart.Position - Ball.Position
+            if math.abs(distance.X) <= ballReachX and math.abs(distance.Y) <= ballReachY and math.abs(distance.Z) <= ballReachZ then
+                local Humanoid = Character:FindFirstChildOfClass('Humanoid')
+                if not Humanoid then return end
+                
+                local isR6 = Humanoid.RigType == Enum.HumanoidRigType.R6
+                local playerFolder = Lighting:FindFirstChild(LocalPlayer.Name)
+                local preferredFoot = playerFolder and playerFolder:FindFirstChild('PreferredFoot')
+                
+                local legName = isR6 and 'Left Leg' or 'LeftLowerLeg'
+                if preferredFoot and preferredFoot.Value == 'Right' then
+                    legName = isR6 and 'Right Leg' or 'RightLowerLeg'
+                end
+                
+                local activeLeg = Character:FindFirstChild(legName)
+                if activeLeg then
+                    firetouchinterest(activeLeg, Ball, 0)
+                    firetouchinterest(activeLeg, Ball, 1)
+                end
+            end
+        end)
+    end,
+})
+
+BallTab:CreateToggle({
+    CurrentValue = false,
+    Name = 'Show Ball Hitbox',
+    Callback = function(value)
+        BallReachVisualizer.Transparency = value and 0.5 or 1
+    end,
+})
+
+BallTab:CreateSlider({
+    Name = 'Ball Reach X',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 50},
+    Callback = function(value)
+        ballReachX = value
+    end,
+})
+
+BallTab:CreateSlider({
+    Name = 'Ball Reach Y',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 50},
+    Callback = function(value)
+        ballReachY = value
+    end,
+})
+
+BallTab:CreateSlider({
+    Name = 'Ball Reach Z',
+    Suffix = 'Studs',
+    CurrentValue = 3,
+    Increment = 1,
+    Range = {0, 50},
+    Callback = function(value)
+        ballReachZ = value
+    end,
+})
+
+ReactTab:CreateSection('Ball React Settings')
+ReactTab:CreateParagraph({
+    Title = 'ℹ️ What is Ball React?',
+    Content = 'Makes The Ball More Responsive!',
+})
+
+ReactTab:CreateButton({
+    Name = 'Ball React',
+    Callback = function()
+        reactConnection = RunService.RenderStepped:Connect(function()
+            local Character = LocalPlayer.Character
+            if not Character then return end
+            
+            local Humanoid = Character:FindFirstChildOfClass('Humanoid')
+            if not Humanoid then return end
+            
+            local isR6 = Humanoid.RigType == Enum.HumanoidRigType.R6
+            local RightLeg = Character:FindFirstChild(isR6 and 'Right Leg' or 'RightLowerLeg')
+            
+            local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+            if not TPSSystem then return end
+            
+            local Ball = TPSSystem:FindFirstChild('TPS')
+            if not Ball or not RightLeg then return end
+            
+            local distance = (RightLeg.Position - Ball.Position).Magnitude
+            if distance <= 10 then
+                Ball.Velocity = Ball.Velocity * 1.5
+            end
+        end)
+    end,
+})
+
+ReactTab:CreateButton({
+    Name = 'Alz React',
+    Callback = function()
+        local TPSSystem = Workspace:FindFirstChild('TPSSystem')
+        if not TPSSystem then return end
+        
+        local Ball = TPSSystem:FindFirstChild('TPS')
+        if not Ball then return end
+        
+        Ball.CustomPhysicalProperties = PhysicalProperties.new(0.05, 0.3, 0.5, 1, 1)
+        Ball.Velocity = Vector3.new(200, 0, 50)
+        task.wait(0.15)
+        
+        Ball.Velocity = Vector3.new(-209, 0, -50)
+        task.wait(0.15)
+        
+        Ball.Velocity = Vector3.new(105, 0, 145)
+        task.wait(0.15)
+        
+        Ball.Velocity = Vector3.new(-100, 0, -151)
+        task.wait(0.15)
+    end,
+})
+
+GamepassTab:CreateSection('Gamepasses')
+GamepassTab:CreateButton({
+    Name = 'Blue Flame',
+    Callback = function()
+        local PlayerGui = LocalPlayer.PlayerGui
+        local BlueFlameMenu = PlayerGui.Start.GamePassMenu.Items.BlueFlame
+        
+        BlueFlameMenu.Tick.Visible = true
+        BlueFlameMenu.BlueFlame.Style = 'RobloxRoundButton'
+        PlayerGui.Start.PowerShot.Image = 'rbxassetid://0'
+        LocalPlayer.Backpack.FValue.Value = 2
+    end,
+})
+
+GamepassTab:CreateButton({
+    Name = 'More Curve',
+    Callback = function()
+        local PlayerGui = LocalPlayer.PlayerGui
+        local WoodenFloorMenu = PlayerGui.Start.GamePassMenu.Items.WoodenFloor
+        
+        WoodenFloorMenu.Tick.Visible = true
+        WoodenFloorMenu.WoodenFloor.Style = 'RobloxRoundButton'
+        
+        LocalPlayer.Character.Humanoid.AnimationPlayed:Connect(function(animationTrack)
+            local kickAnimations = {
+                'OldMKickL', 'OldMKick', 'OldLKickL', 'OldLKick',
+                'MKickL', 'MKick', 'LKickL', 'LKick',
+                'OldDribbleL', 'OldDribble', 'DribbleL', 'Dribble'
+            }
+            
+            if table.find(kickAnimations, animationTrack.Name) then
+                local Character = LocalPlayer.Character
+                local Ball = Workspace.TPSSystem.TPS
+                local distance = (Character.HumanoidRootPart.Position - Ball.Position).Magnitude
+                
+                if distance < 15 then
+                    Ball.Velocity = Ball.Velocity * 1.2
+                end
+            end
+        end)
+    end,
+})
+
+GamepassTab:CreateButton({
+    Name = 'Faster Cooldown',
+    Callback = function()
+        local PlayerGui = LocalPlayer.PlayerGui
+        local CooldownMenu = PlayerGui.Start.GamePassMenu.Items.Cooldown
+        
+        CooldownMenu.Tick.Visible = true
+        CooldownMenu.Cooldown.Style = 'RobloxRoundButton'
+        PlayerGui.Start.PowerShot.PowerValue.Value = 30
+    end,
+})
+
+InfoTab:CreateParagraph({
+    Title = 'VETA HUB.',
+    Content = 'this is a skidded hub known as veta this ENTIRE script is chatgpt structured. cracked by vail 😉',
+})
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(1)
+    
+    if headConnection then headConnection:Disconnect() end
+    if armsConnection then armsConnection:Disconnect() end
+    if legsConnection then legsConnection:Disconnect() end
+    if ballConnection then ballConnection:Disconnect() end
+    if reactConnection then reactConnection:Disconnect() end
+end)
+
+Rayfield:Notify({
+    Image = 'check',
+    Duration = 4,
+    Title = 'Script Loaded',
+    Content = 'Adjust The Reach',
+})
